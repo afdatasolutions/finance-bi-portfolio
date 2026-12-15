@@ -1,3 +1,14 @@
+<p align="center">
+  <a href="https://afdatasolutions.pl/en/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/img/af-logo-dark.png">
+      <img src="docs/img/af-logo-light.png" alt="AF Data Solutions" width="140">
+    </picture>
+  </a>
+  <br>
+  <sub><b>AF Data Solutions</b> · financial controlling and Business Intelligence</sub>
+</p>
+
 # Finance controlling BI: SQL, Power BI and CI/CD
 
 [![CI](https://github.com/afdatasolutions/finance-bi-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/afdatasolutions/finance-bi-portfolio/actions/workflows/ci.yml)
@@ -120,7 +131,7 @@ so no local setup is needed. After the refresh, run the queries in
 ## About
 
 Portfolio project by Artur Fiedorowicz, Financial Controller and BI Analyst working B2B as
-[AF Data Solutions](https://afdatasolutions.pl). Day to day I work with Power BI,
+[AF Data Solutions](https://afdatasolutions.pl/en/). Day to day I work with Power BI,
 Power Query, DAX, SQL and Excel on cash flow, budgeting, project cost control and
 management reporting. [LinkedIn](https://www.linkedin.com/in/artur-fiedorowicz-3a474b172)
 
