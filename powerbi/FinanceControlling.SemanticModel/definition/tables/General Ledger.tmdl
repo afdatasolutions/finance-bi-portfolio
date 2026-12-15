@@ -216,7 +216,6 @@ table 'General Ledger'
 
 	/// Number of ledger lines. Compare with data/control_totals.csv after a refresh.
 	measure 'GL Lines' = COUNTROWS ( 'General Ledger' )
-		formatString: #,0
 		displayFolder: Controls
 
 	/// Accounting document number, for example C02/SI/2025/00042
