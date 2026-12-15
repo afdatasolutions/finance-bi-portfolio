@@ -1,0 +1,34 @@
+# Allowlist: everything is ignored unless it is explicitly allowed below.
+# This repository is public, so this protects it from accidentally committing
+# real data (Excel files, exports, PDFs, local settings).
+*
+!*/
+
+!.gitignore
+!.gitattributes
+!LICENSE
+!*.md
+
+!sql/*.sql
+!tests/*.sql
+!scripts/*.sh
+!data/*.csv
+!data/gold/*.csv
+!bpa/*.json
+!docs/img/*.png
+!.github/**/*.yml
+!.github/*.md
+
+!powerbi/**/*.pbip
+!powerbi/**/*.pbir
+!powerbi/**/*.pbism
+!powerbi/**/.platform
+!powerbi/**/*.tmdl
+!powerbi/**/*.json
+!powerbi/**/*.dax
+!powerbi/**/StaticResources/**
+
+# Local Power BI Desktop settings and data cache never go to Git.
+powerbi/**/.pbi/
+# Local build output.
+build/

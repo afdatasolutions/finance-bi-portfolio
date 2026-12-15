@@ -1,0 +1,29 @@
+// Control checks for the FinanceControlling semantic model.
+// Run in Power BI Desktop > DAX query view after a refresh.
+//   Query 1 must match data/control_totals.csv (fact_gl row) and show 0 differences.
+//   Query 2 must match data/expected_kpis.csv (rows per company and year).
+
+EVALUATE
+ROW (
+    "GL Lines", [GL Lines],
+    "Total Debit", [Total Debit],
+    "Total Credit", [Total Credit],
+    "Ledger Difference", [Ledger Difference],
+    "Unbalanced Documents", [Unbalanced Documents]
+)
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Company'[Company Code],
+    'Date'[Year],
+    "Revenue", [Revenue],
+    "EBITDA", [EBITDA],
+    "Net Profit", [Net Profit],
+    "Revenue Budget", [Revenue Budget],
+    "EBITDA Budget", [EBITDA Budget],
+    "Cash Balance", [Cash Balance],
+    "Trade Receivables", [Trade Receivables]
+)
+ORDER BY
+    'Company'[Company Code],
+    'Date'[Year]

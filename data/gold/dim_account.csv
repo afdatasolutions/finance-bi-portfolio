@@ -1,0 +1,24 @@
+AccountKey,AccountCode,AccountName,Account,Statement,PLLine,PLLineOrder
+1,010,Fixed assets - gross,010 Fixed assets - gross,Balance sheet,Balance sheet,99
+2,070,Accumulated depreciation,070 Accumulated depreciation,Balance sheet,Balance sheet,99
+3,130,Bank account,130 Bank account,Balance sheet,Balance sheet,99
+4,201,Trade receivables,201 Trade receivables,Balance sheet,Balance sheet,99
+5,202,Trade payables,202 Trade payables,Balance sheet,Balance sheet,99
+6,230,Payroll liabilities,230 Payroll liabilities,Balance sheet,Balance sheet,99
+7,400,Depreciation,400 Depreciation,P&L,Depreciation,4
+8,500,Materials used,500 Materials used,P&L,Cost of sales,2
+9,501,Direct labour,501 Direct labour,P&L,Cost of sales,2
+10,502,Subcontractors,502 Subcontractors,P&L,Cost of sales,2
+11,503,Cost of goods sold,503 Cost of goods sold,P&L,Cost of sales,2
+12,520,Salaries - overhead,520 Salaries - overhead,P&L,Operating expenses,3
+13,521,Rent and utilities,521 Rent and utilities,P&L,Operating expenses,3
+14,522,IT and software,522 IT and software,P&L,Operating expenses,3
+15,523,Travel,523 Travel,P&L,Operating expenses,3
+16,524,Marketing,524 Marketing,P&L,Operating expenses,3
+17,525,Professional services,525 Professional services,P&L,Operating expenses,3
+18,700,Revenue - products,700 Revenue - products,P&L,Revenue,1
+19,701,Revenue - services,701 Revenue - services,P&L,Revenue,1
+20,702,Revenue - goods for resale,702 Revenue - goods for resale,P&L,Revenue,1
+21,751,Interest expense,751 Interest expense,P&L,Financial result,5
+22,801,Equity,801 Equity,Balance sheet,Balance sheet,99
+23,870,Corporate income tax,870 Corporate income tax,P&L,Income tax,6

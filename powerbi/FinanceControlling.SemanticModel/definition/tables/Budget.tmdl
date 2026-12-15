@@ -1,0 +1,118 @@
+/// Budget: one row per company, month, account and cost centre, stored on the
+/// first day of the month. Amount uses the ledger sign (Debit - Credit).
+/// All columns are hidden; use the measures.
+table Budget
+
+	/// P&L budget in management sign (revenue positive, costs negative).
+	/// The budget is not planned per project, so it is blank when a project is filtered.
+	measure Budget =
+			IF (
+				ISFILTERED ( 'Project' ),
+				BLANK (),
+				CALCULATE (
+					-SUM ( 'Budget'[Amount] ),
+					KEEPFILTERS ( 'Account'[Statement] = "P&L" )
+				)
+			)
+		formatString: #,0
+		displayFolder: Budget
+
+	/// Budgeted revenue.
+	measure 'Revenue Budget' = CALCULATE ( [Budget], KEEPFILTERS ( 'Account'[P&L Line] = "Revenue" ) )
+		formatString: #,0
+		displayFolder: Budget
+
+	/// Budgeted EBITDA (revenue, cost of sales and operating expenses).
+	measure 'EBITDA Budget' =
+			CALCULATE (
+				[Budget],
+				KEEPFILTERS ( 'Account'[P&L Line] IN { "Revenue", "Cost of sales", "Operating expenses" } )
+			)
+		formatString: #,0
+		displayFolder: Budget
+
+	/// Budget from the start of the year to the last date in the filter context.
+	measure 'Budget YTD' = CALCULATE ( [Budget], DATESYTD ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Budget
+
+	/// Actual minus budget. Positive = favourable (more revenue or lower costs).
+	measure Variance = [Actual] - [Budget]
+		formatString: #,0
+		displayFolder: Variance
+
+	/// Variance as a share of the absolute budget.
+	measure 'Variance %' = DIVIDE ( [Actual] - [Budget], ABS ( [Budget] ) )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Variance
+
+	/// Year-to-date actual minus year-to-date budget.
+	measure 'Variance YTD' = [Actual YTD] - [Budget YTD]
+		formatString: #,0
+		displayFolder: Variance
+
+	/// Revenue minus revenue budget.
+	measure 'Revenue Variance' = [Revenue] - [Revenue Budget]
+		formatString: #,0
+		displayFolder: Variance
+
+	/// Revenue variance as a share of the revenue budget.
+	measure 'Revenue Variance %' = DIVIDE ( [Revenue] - [Revenue Budget], [Revenue Budget] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Variance
+
+	/// EBITDA minus EBITDA budget.
+	measure 'EBITDA Variance' = [EBITDA] - [EBITDA Budget]
+		formatString: #,0
+		displayFolder: Variance
+
+	column 'Month Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	column 'Company Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: CompanyKey
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	column 'Cost Center Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: CostCenterKey
+
+	column Amount
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Amount
+
+	partition Budget = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(DataBaseUrl, [RelativePath = "fact_budget.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"MonthKey", Int64.Type}, {"CompanyKey", Int64.Type}, {"AccountKey", Int64.Type}, {"CostCenterKey", Int64.Type}, {"Amount", Currency.Type}}, "en-US")
+				in
+					ChangedTypes
+

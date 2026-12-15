@@ -1,0 +1,6 @@
+/// Folder with the gold CSV files. Defaults to the files published in this
+/// public GitHub repository, so the model refreshes without any local setup.
+expression DataBaseUrl = "https://raw.githubusercontent.com/afdatasolutions/finance-bi-portfolio/main/data/gold/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+	annotation PBI_ResultType = Text
+

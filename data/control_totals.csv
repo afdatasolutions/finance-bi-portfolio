@@ -1,0 +1,3 @@
+table_name,row_count,total_debit,total_credit,total_amount
+fact_gl,11910,377902401.34,377902401.34,0.00
+fact_budget,1032,,,-12807660.00

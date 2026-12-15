@@ -1,0 +1,36 @@
+relationship gl_date
+	fromColumn: 'General Ledger'.'Date Key'
+	toColumn: Date.'Date Key'
+
+relationship gl_company
+	fromColumn: 'General Ledger'.'Company Key'
+	toColumn: Company.'Company Key'
+
+relationship gl_account
+	fromColumn: 'General Ledger'.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship gl_cost_center
+	fromColumn: 'General Ledger'.'Cost Center Key'
+	toColumn: 'Cost Center'.'Cost Center Key'
+
+relationship gl_project
+	fromColumn: 'General Ledger'.'Project Key'
+	toColumn: Project.'Project Key'
+
+relationship budget_month
+	fromColumn: Budget.'Month Key'
+	toColumn: Date.'Date Key'
+
+relationship budget_company
+	fromColumn: Budget.'Company Key'
+	toColumn: Company.'Company Key'
+
+relationship budget_account
+	fromColumn: Budget.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship budget_cost_center
+	fromColumn: Budget.'Cost Center Key'
+	toColumn: 'Cost Center'.'Cost Center Key'
+
