@@ -28,8 +28,9 @@ sample companies. No real company data is used anywhere.
 | Data preparation (SQL) | Bronze / silver / gold layers: cleaning Polish-format text amounts and dates, removing duplicated extract rows, unpivoting a wide Excel budget, conformed dimensions with surrogate keys and "unassigned" members. |
 | Financial data model | Star schema with two facts at different grains (general ledger lines and a monthly budget) sharing the same dimensions. |
 | Controlling logic (DAX) | Management P&L sign convention, actual vs budget variance, YTD and prior year, closing balances (cash, receivables, payables), DSO, project contract coverage. |
-| Reconciliation and data quality | 10 SQL tests: documents balance, trial balance nets to zero, no orphan keys, unique keys, layer-to-layer reconciliation, complete P&L mapping and budget, month-end business rules, export matches the warehouse. Control measures inside the model as well. |
+| Reconciliation and data quality | 11 SQL tests: documents balance, trial balance nets to zero, no orphan keys, unique keys, layer-to-layer reconciliation, complete P&L mapping and budget, month-end business rules, export matches the warehouse, automated commentary agrees with the ledger. Control measures inside the model as well. |
 | Power BI in Git | Power BI Project (PBIP) with the semantic model in TMDL and the report in PBIR, the text formats used by Fabric Git integration. |
+| Automated insights | Month-end commentary generated from the warehouse by rules with explicit thresholds (no AI): budget variances by company and cost line, unusual months against the last 12 months, cash and days sales outstanding. Each finding has a next step and its source, and a test reconciles it with the ledger. [Latest report](reports/monthly-insights.md). |
 | CI/CD | GitHub Actions on every pull request: SQL build and tests, reproducibility check, Tabular Editor Best Practice Analyzer, secret scan. `main` only changes through pull requests. |
 
 ## Architecture
@@ -48,6 +49,7 @@ flowchart LR
     G --> CSV["data/gold/*.csv"]
     CSV --> PBI["Power BI semantic model<br/>(PBIP / TMDL)"]
     PBI --> R["Report"]
+    G --> INS["Monthly insights<br/>reports/monthly-insights.md"]
     T["tests/*.sql"] -. checks .-> S
     T -. checks .-> G
     T -. checks .-> CSV
@@ -78,13 +80,30 @@ erDiagram
 
 Details of every table and measure: [docs/data-model.md](docs/data-model.md).
 
+## Automated monthly insights
+
+Every build turns the gold layer into a short management commentary:
+[reports/monthly-insights.md](reports/monthly-insights.md) (also `data/insights.csv`).
+It is the step most controllers still do by hand after the numbers are ready:
+
+* **What happened:** group EBITDA and revenue year to date against budget and prior year.
+* **What needs attention:** companies and cost lines with a material budget variance, accounts with an
+  unusual month compared with their own last 12 months, customers paying slower than a year ago.
+* **What to do next:** every finding ends with a suggested next step, and lists the tables and filters it comes from.
+
+The rules and thresholds live in [`sql/50_insights.sql`](sql/50_insights.sql) (for example: a variance is reported
+from 5% and 100,000 PLN). [`tests/11_insights.sql`](tests/11_insights.sql) checks that every figure agrees with the ledger
+and that every finding reaches the report. The CI workflow also runs on a monthly schedule, so the whole chain
+(rebuild, tests, commentary) is refreshed without anyone pressing a button; the result is shown on the run page.
+
 ## Repository layout
 
 ```
-sql/        00 helpers, 10 bronze, 20 silver, 30 gold, 40 export
+sql/        00 helpers, 10 bronze, 20 silver, 30 gold, 40 export, 50 insights
 tests/      one SQL query per rule; a test returns the rows that break the rule
 scripts/    build.sh (rebuild everything), test.sh (run all tests)
-data/       gold CSV files imported by Power BI, control totals, expected KPIs
+data/       gold CSV files imported by Power BI, control totals, expected KPIs, insights
+reports/    monthly insights in Markdown (generated, checked by CI)
 powerbi/    FinanceControlling.pbip with .SemanticModel (TMDL) and .Report (PBIR)
 bpa/        Best Practice Analyzer rules used in CI
 .github/    CI workflow and pull request template

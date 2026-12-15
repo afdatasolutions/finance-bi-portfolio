@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Monthly refresh on the 2nd at 06:00 UTC: rebuild from the sources on a clean machine,
+  # run every test and regenerate the management commentary (reports/monthly-insights.md).
+  schedule:
+    - cron: "0 6 2 * *"
 
 permissions:
   contents: read
@@ -39,11 +43,18 @@ jobs:
       - name: Run SQL tests
         run: ./scripts/test.sh
 
-      - name: Committed CSV files must match the build
+      - name: Committed data and report must match the build
         run: |
-          if ! git diff --exit-code --stat -- data/; then
-            echo "::error::data/ differs from what the SQL produces. Run ./scripts/build.sh and commit the result."
+          if ! git diff --exit-code --stat -- data/ reports/; then
+            echo "::error::data/ or reports/ differs from what the SQL produces. Run ./scripts/build.sh and commit the result."
             exit 1
+          fi
+
+      - name: Publish the monthly insights on the run page
+        if: always()
+        run: |
+          if [ -f reports/monthly-insights.md ]; then
+            cat reports/monthly-insights.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
   model:

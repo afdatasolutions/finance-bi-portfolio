@@ -17,11 +17,15 @@ flowchart LR
 
 | Job | Runner | What fails the build |
 |---|---|---|
-| SQL build and reconciliation tests | ubuntu-latest | Any SQL error, any test returning rows, or committed `data/` files that differ from a fresh build |
+| SQL build and reconciliation tests | ubuntu-latest | Any SQL error, any test returning rows, or committed `data/` and `reports/` files that differ from a fresh build. The monthly insights are published on the run page |
 | Power BI model best practices | windows-latest | Tabular Editor 2 BPA rule violations with severity 3 (e.g. measure without format string, column references not fully qualified, visible numeric columns summarised by default) |
 | Secret scan | ubuntu-latest | gitleaks finds a password, key or token anywhere in the history |
 
 Tool versions are pinned in the workflow (`env:` block) so results are repeatable.
+
+Besides pull requests, the workflow runs **monthly on a schedule** (2nd of the month, 06:00 UTC) and can be
+started by hand. In a real deployment this is the month-end refresh: new extracts land in bronze, the tests decide
+whether the numbers can be used, and the commentary in `reports/monthly-insights.md` is regenerated from them.
 
 ## Mapping to other tools
 

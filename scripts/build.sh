@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DB="build/warehouse.duckdb"
-mkdir -p build data/gold
+mkdir -p build data/gold reports
 rm -f "$DB" "$DB.wal"
 
 for step in sql/*.sql; do
