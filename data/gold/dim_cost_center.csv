@@ -1,0 +1,7 @@
+CostCenterKey,CostCenterCode,CostCenterName
+-1,N/A,Unassigned
+1,ADM,Administration
+2,FIN,Finance
+3,IT,IT
+4,OPS,Operations
+5,SAL,Sales

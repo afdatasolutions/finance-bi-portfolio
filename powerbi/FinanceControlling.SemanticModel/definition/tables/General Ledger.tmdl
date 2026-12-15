@@ -1,0 +1,302 @@
+/// Actuals: one row per general ledger line. Amount = Debit - Credit.
+/// All columns are hidden; use the measures.
+table 'General Ledger'
+
+	/// P&L actual in management sign: revenue positive, costs negative, so
+	/// lines add up to net profit and a positive variance is always favourable.
+	measure Actual =
+			CALCULATE (
+				-SUM ( 'General Ledger'[Amount] ),
+				KEEPFILTERS ( 'Account'[Statement] = "P&L" )
+			)
+		formatString: #,0
+		displayFolder: Actuals
+
+	/// Net sales (P&L line Revenue).
+	measure Revenue = CALCULATE ( [Actual], KEEPFILTERS ( 'Account'[P&L Line] = "Revenue" ) )
+		formatString: #,0
+		displayFolder: Actuals
+
+	/// Cost of sales (negative number).
+	measure 'Cost of Sales' = CALCULATE ( [Actual], KEEPFILTERS ( 'Account'[P&L Line] = "Cost of sales" ) )
+		formatString: #,0
+		displayFolder: Actuals
+
+	/// Revenue minus cost of sales.
+	measure 'Gross Margin' = [Revenue] + [Cost of Sales]
+		formatString: #,0
+		displayFolder: Actuals
+
+	/// Gross margin as a share of revenue.
+	measure 'Gross Margin %' = DIVIDE ( [Gross Margin], [Revenue] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Actuals
+
+	/// Operating expenses (negative number).
+	measure 'Operating Expenses' = CALCULATE ( [Actual], KEEPFILTERS ( 'Account'[P&L Line] = "Operating expenses" ) )
+		formatString: #,0
+		displayFolder: Actuals
+
+	/// Earnings before interest, taxes, depreciation and amortisation.
+	measure EBITDA = [Gross Margin] + [Operating Expenses]
+		formatString: #,0
+		displayFolder: Actuals
+
+	/// EBITDA as a share of revenue.
+	measure 'EBITDA %' = DIVIDE ( [EBITDA], [Revenue] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Actuals
+
+	/// Bottom line: all P&L lines, regardless of any filter on the P&L line.
+	measure 'Net Profit' =
+			CALCULATE (
+				-SUM ( 'General Ledger'[Amount] ),
+				REMOVEFILTERS ( 'Account' ),
+				'Account'[Statement] = "P&L"
+			)
+		formatString: #,0
+		displayFolder: Actuals
+
+	/// Actual P&L from the start of the year to the last date in the filter context.
+	measure 'Actual YTD' = CALCULATE ( [Actual], DATESYTD ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Time intelligence
+
+	/// Actual P&L for the same period of the previous year.
+	measure 'Actual PY' = CALCULATE ( [Actual], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Time intelligence
+
+	/// Change of the actual P&L versus the same period of the previous year.
+	measure 'Actual YoY %' = DIVIDE ( [Actual] - [Actual PY], ABS ( [Actual PY] ) )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Time intelligence
+
+	/// Revenue from the start of the year to the last date in the filter context.
+	measure 'Revenue YTD' = CALCULATE ( [Revenue], DATESYTD ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Time intelligence
+
+	/// Revenue for the same period of the previous year.
+	measure 'Revenue PY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Time intelligence
+
+	/// Revenue growth versus the same period of the previous year.
+	measure 'Revenue YoY %' = DIVIDE ( [Revenue] - [Revenue PY], [Revenue PY] )
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Time intelligence
+
+	/// Bank balance at the end of the selected period (closing balance).
+	measure 'Cash Balance' =
+			VAR LastVisibleDate = MAX ( 'Date'[Date] )
+			RETURN
+				CALCULATE (
+					SUM ( 'General Ledger'[Amount] ),
+					REMOVEFILTERS ( 'Date' ),
+					'Date'[Date] <= LastVisibleDate,
+					REMOVEFILTERS ( 'Account' ),
+					'Account'[Account Code] = "130",
+					REMOVEFILTERS ( 'Cost Center' ),
+					REMOVEFILTERS ( 'Project' )
+				)
+		formatString: #,0
+		displayFolder: Cash and working capital
+
+	/// Change of the bank balance within the selected period.
+	measure 'Net Cash Flow' =
+			CALCULATE (
+				SUM ( 'General Ledger'[Amount] ),
+				REMOVEFILTERS ( 'Account' ),
+				'Account'[Account Code] = "130",
+				REMOVEFILTERS ( 'Cost Center' ),
+				REMOVEFILTERS ( 'Project' )
+			)
+		formatString: #,0
+		displayFolder: Cash and working capital
+
+	/// Open trade receivables at the end of the selected period.
+	measure 'Trade Receivables' =
+			VAR LastVisibleDate = MAX ( 'Date'[Date] )
+			RETURN
+				CALCULATE (
+					SUM ( 'General Ledger'[Amount] ),
+					REMOVEFILTERS ( 'Date' ),
+					'Date'[Date] <= LastVisibleDate,
+					REMOVEFILTERS ( 'Account' ),
+					'Account'[Account Code] = "201",
+					REMOVEFILTERS ( 'Cost Center' ),
+					REMOVEFILTERS ( 'Project' )
+				)
+		formatString: #,0
+		displayFolder: Cash and working capital
+
+	/// Open trade payables at the end of the selected period (shown as a positive number).
+	measure 'Trade Payables' =
+			VAR LastVisibleDate = MAX ( 'Date'[Date] )
+			RETURN
+				CALCULATE (
+					-SUM ( 'General Ledger'[Amount] ),
+					REMOVEFILTERS ( 'Date' ),
+					'Date'[Date] <= LastVisibleDate,
+					REMOVEFILTERS ( 'Account' ),
+					'Account'[Account Code] = "202",
+					REMOVEFILTERS ( 'Cost Center' ),
+					REMOVEFILTERS ( 'Project' )
+				)
+		formatString: #,0
+		displayFolder: Cash and working capital
+
+	/// Days sales outstanding: closing receivables divided by revenue of the
+	/// selected period, multiplied by the number of days in the period.
+	measure 'DSO Days' =
+			VAR DaysInPeriod = COUNTROWS ( 'Date' )
+			RETURN
+				DIVIDE ( [Trade Receivables] * DaysInPeriod, [Revenue] )
+		formatString: #,0.0
+		displayFolder: Cash and working capital
+
+	/// Total contract value of the projects that have postings in the current
+	/// filter context (company, period).
+	measure 'Contract Value' =
+			CALCULATE (
+				SUM ( 'Project'[Contract Value] ),
+				CROSSFILTER ( 'General Ledger'[Project Key], 'Project'[Project Key], BOTH ),
+				KEEPFILTERS ( 'Project'[Project Code] <> "N/A" )
+			)
+		formatString: #,0
+		displayFolder: Projects
+
+	/// Share of the contract value invoiced so far (all periods).
+	measure 'Contract Invoiced %' =
+			DIVIDE (
+				CALCULATE ( [Revenue], REMOVEFILTERS ( 'Date' ) ),
+				CALCULATE ( [Contract Value], REMOVEFILTERS ( 'Date' ) )
+			)
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Projects
+
+	/// Sum of all debit amounts. Must equal Total Credit.
+	measure 'Total Debit' = SUM ( 'General Ledger'[Debit] )
+		formatString: #,0
+		displayFolder: Controls
+
+	/// Sum of all credit amounts. Must equal Total Debit.
+	measure 'Total Credit' = SUM ( 'General Ledger'[Credit] )
+		formatString: #,0
+		displayFolder: Controls
+
+	/// Debit minus credit over all accounts for the selected companies and
+	/// period. Must be 0, otherwise the ledger extract is incomplete.
+	measure 'Ledger Difference' =
+			CALCULATE (
+				SUM ( 'General Ledger'[Amount] ),
+				REMOVEFILTERS ( 'Account' ),
+				REMOVEFILTERS ( 'Cost Center' ),
+				REMOVEFILTERS ( 'Project' )
+			)
+		formatString: #,0.0
+		displayFolder: Controls
+
+	/// Number of documents whose lines do not balance. Must be 0.
+	measure 'Unbalanced Documents' =
+			COUNTROWS (
+				FILTER (
+					VALUES ( 'General Ledger'[Document No] ),
+					CALCULATE (
+						SUM ( 'General Ledger'[Amount] ),
+						REMOVEFILTERS ( 'Account' ),
+						REMOVEFILTERS ( 'Cost Center' ),
+						REMOVEFILTERS ( 'Project' )
+					) <> 0
+				)
+			) + 0
+		formatString: #,0
+		displayFolder: Controls
+
+	/// Number of ledger lines. Compare with data/control_totals.csv after a refresh.
+	measure 'GL Lines' = COUNTROWS ( 'General Ledger' )
+		formatString: #,0
+		displayFolder: Controls
+
+	/// Accounting document number, for example C02/SI/2025/00042
+	/// (company / document type / year / number).
+	column 'Document No'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: DocumentNo
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column 'Company Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: CompanyKey
+
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	column 'Cost Center Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: CostCenterKey
+
+	column 'Project Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: ProjectKey
+
+	column Debit
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Debit
+
+	column Credit
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Credit
+
+	column Amount
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: Amount
+
+	partition 'General Ledger' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(DataBaseUrl, [RelativePath = "fact_gl.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"DocumentNo", type text}, {"DateKey", Int64.Type}, {"CompanyKey", Int64.Type}, {"AccountKey", Int64.Type}, {"CostCenterKey", Int64.Type}, {"ProjectKey", Int64.Type}, {"Debit", Currency.Type}, {"Credit", Currency.Type}, {"Amount", Currency.Type}}, "en-US")
+				in
+					ChangedTypes
+

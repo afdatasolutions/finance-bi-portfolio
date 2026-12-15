@@ -1,0 +1,14 @@
+ProjectKey,ProjectCode,ProjectName,Customer,StartDate,EndDate,Status,ContractValue
+-1,N/A,No project,N/A,,,N/A,
+1,P-2401,Warehouse automation,Fabrikam,2024-01-01,2024-09-30,Completed,2198266.52
+2,P-2402,Reporting platform,Northwind Traders,2024-02-01,2024-12-31,Completed,2598843.19
+3,P-2403,Maintenance 2024,Tailspin Toys,2024-01-01,2024-12-31,Completed,2638136.87
+4,P-2404,Data migration,Woodgrove Bank,2024-04-01,2025-03-31,Completed,2946206.48
+5,P-2405,Production line install,Adventure Works,2024-06-01,2024-11-30,Completed,1279293.40
+6,P-2406,Support contract,Litware,2024-09-01,2025-08-31,Completed,2813166.23
+7,P-2501,Store rollout,Wide World Importers,2025-01-01,2025-10-31,Completed,2227921.38
+8,P-2502,Process review,Coho Winery,2025-02-01,2025-06-30,Completed,993284.33
+9,P-2503,Lift installation,Alpine Ski House,2025-03-01,2025-12-31,Completed,3162176.06
+10,P-2504,Maintenance 2025,Lucerne Publishing,2025-01-01,2025-12-31,Completed,2499510.51
+11,P-2505,Systems integration,Proseware,2025-06-01,2026-03-31,In progress,2176373.81
+12,P-2506,Office modernisation,Wingtip Toys,2025-09-01,2026-06-30,In progress,3568357.02

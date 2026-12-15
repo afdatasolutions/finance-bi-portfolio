@@ -1,0 +1,35 @@
+/// Cost centres. Ledger lines without a cost centre (balance sheet lines)
+/// belong to the Unassigned member.
+table 'Cost Center'
+
+	column 'Cost Center Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: CostCenterKey
+
+	/// Cost centre code (ADM, SAL, OPS, IT, FIN or N/A).
+	column 'Cost Center Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CostCenterCode
+
+	/// Cost centre name.
+	column 'Cost Center Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CostCenterName
+
+	partition 'Cost Center' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(DataBaseUrl, [RelativePath = "dim_cost_center.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"CostCenterKey", Int64.Type}, {"CostCenterCode", type text}, {"CostCenterName", type text}}, "en-US")
+				in
+					ChangedTypes
+

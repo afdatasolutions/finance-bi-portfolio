@@ -1,0 +1,73 @@
+/// Customer projects of the services company. Ledger lines that are not
+/// project-related belong to the No project member.
+table Project
+
+	column 'Project Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: ProjectKey
+
+	/// Project code, for example P-2501.
+	column 'Project Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProjectCode
+
+	/// Short project description.
+	column 'Project Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProjectName
+
+	/// Customer of the project (fictitious company names).
+	column Customer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer
+
+	/// Planned project start.
+	column 'Start Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: StartDate
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["DATECOLUMN_FORMATSTRING"]}
+
+	/// Planned project end.
+	column 'End Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: EndDate
+
+		annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["DATECOLUMN_FORMATSTRING"]}
+
+	/// Completed or In progress at the end of the reporting period.
+	column Status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Contract Value'
+		dataType: decimal
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: ContractValue
+
+	partition Project = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(DataBaseUrl, [RelativePath = "dim_project.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"ProjectKey", Int64.Type}, {"ProjectCode", type text}, {"ProjectName", type text}, {"Customer", type text}, {"StartDate", type date}, {"EndDate", type date}, {"Status", type text}, {"ContractValue", Currency.Type}}, "en-US")
+				in
+					ChangedTypes
+

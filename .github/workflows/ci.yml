@@ -1,0 +1,90 @@
+# Quality gate for every pull request and every change on main.
+# Three independent checks; a pull request can only be merged when all pass.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DUCKDB_VERSION: v1.4.2
+  TABULAR_EDITOR_VERSION: 2.29.0
+  GITLEAKS_VERSION: 8.21.2
+
+jobs:
+  data:
+    name: SQL build and reconciliation tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install DuckDB CLI ${{ env.DUCKDB_VERSION }}
+        run: |
+          curl -sSfL -o duckdb.zip "https://github.com/duckdb/duckdb/releases/download/${DUCKDB_VERSION}/duckdb_cli-linux-amd64.zip"
+          mkdir -p "$HOME/bin" && unzip -q duckdb.zip -d "$HOME/bin" && rm duckdb.zip
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Build warehouse (bronze -> silver -> gold) and export CSV
+        run: ./scripts/build.sh
+
+      - name: Run SQL tests
+        run: ./scripts/test.sh
+
+      - name: Committed CSV files must match the build
+        run: |
+          if ! git diff --exit-code --stat -- data/; then
+            echo "::error::data/ differs from what the SQL produces. Run ./scripts/build.sh and commit the result."
+            exit 1
+          fi
+
+  model:
+    name: Power BI model best practices (Tabular Editor BPA)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Tabular Editor ${{ env.TABULAR_EDITOR_VERSION }}
+        shell: pwsh
+        run: |
+          $url = "https://github.com/TabularEditor/TabularEditor/releases/download/$env:TABULAR_EDITOR_VERSION/TabularEditor.Portable.zip"
+          Invoke-WebRequest -Uri $url -OutFile te.zip
+          Expand-Archive te.zip -DestinationPath te
+
+      - name: Run Best Practice Analyzer on every semantic model
+        shell: pwsh
+        run: |
+          $failed = 0
+          $models = Get-ChildItem -Path powerbi -Recurse -Filter definition.pbism
+          foreach ($pbism in $models) {
+            $definition = Join-Path $pbism.Directory.FullName "definition"
+            Write-Host "Analyzing $definition"
+            $p = Start-Process -FilePath "te\TabularEditor.exe" `
+                 -ArgumentList "`"$definition`"", "-A", "`"bpa\BPARules.json`"", "-G" `
+                 -NoNewWindow -Wait -PassThru
+            if ($p.ExitCode -ne 0) { $failed++ }
+          }
+          if ($models.Count -eq 0) { Write-Host "::error::No semantic model found"; exit 1 }
+          exit $failed
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan the full Git history for passwords, keys and tokens
+        run: |
+          curl -sSfL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar xzf gl.tgz gitleaks && rm gl.tgz
+          ./gitleaks git --redact --no-banner --verbose .
