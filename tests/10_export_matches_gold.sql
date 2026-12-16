@@ -36,5 +36,6 @@ FROM (
     UNION ALL SELECT 'dim_account', (SELECT count(*) FROM dim_account), (SELECT count(*) FROM read_csv('data/gold/dim_account.csv', header = true))
     UNION ALL SELECT 'dim_cost_center', (SELECT count(*) FROM dim_cost_center), (SELECT count(*) FROM read_csv('data/gold/dim_cost_center.csv', header = true))
     UNION ALL SELECT 'dim_project', (SELECT count(*) FROM dim_project), (SELECT count(*) FROM read_csv('data/gold/dim_project.csv', header = true))
+    UNION ALL SELECT 'dim_user_access', (SELECT count(*) FROM dim_user_access), (SELECT count(*) FROM read_csv('data/gold/dim_user_access.csv', header = true))
 )
 WHERE n_table <> n_file;

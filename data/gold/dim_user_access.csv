@@ -1,0 +1,7 @@
+UserEmail,UserRole,CompanyKey
+distribution.manager@contoso.com,Company manager,3
+group.controller@contoso.com,Group controller,1
+group.controller@contoso.com,Group controller,2
+group.controller@contoso.com,Group controller,3
+manufacturing.manager@contoso.com,Company manager,1
+services.manager@contoso.com,Company manager,2

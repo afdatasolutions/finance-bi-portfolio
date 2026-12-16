@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DataBaseUrl","Date","Company","Account","Cost Center","Project","General Ledger","Budget"]
+annotation PBI_QueryOrder = ["DataBaseUrl","Date","Company","Account","Cost Center","Project","General Ledger","Budget","User Access"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -20,4 +20,5 @@ ref table 'Cost Center'
 ref table Project
 ref table 'General Ledger'
 ref table Budget
+ref table 'User Access'
 

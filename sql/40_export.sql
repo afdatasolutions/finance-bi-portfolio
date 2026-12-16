@@ -12,6 +12,8 @@ COPY (SELECT * FROM dim_company     ORDER BY CompanyKey)    TO 'data/gold/dim_co
 COPY (SELECT * FROM dim_account     ORDER BY AccountKey)    TO 'data/gold/dim_account.csv'     (HEADER, DELIMITER ',');
 COPY (SELECT * FROM dim_cost_center ORDER BY CostCenterKey) TO 'data/gold/dim_cost_center.csv' (HEADER, DELIMITER ',');
 COPY (SELECT * FROM dim_project     ORDER BY ProjectKey)    TO 'data/gold/dim_project.csv'     (HEADER, DELIMITER ',');
+COPY (SELECT * FROM dim_user_access ORDER BY UserEmail, CompanyKey)
+                                                            TO 'data/gold/dim_user_access.csv' (HEADER, DELIMITER ',');
 COPY (SELECT * EXCLUDE (LineNo) FROM fact_gl ORDER BY DocumentNo, LineNo)
                                                             TO 'data/gold/fact_gl.csv'         (HEADER, DELIMITER ',');
 COPY (SELECT * FROM fact_budget ORDER BY MonthKey, CompanyKey, AccountKey, CostCenterKey)
@@ -74,3 +76,24 @@ COPY (
     JOIN closing c USING (company_code, year)
     ORDER BY p.company_code, p.year
 ) TO 'data/expected_kpis.csv' (HEADER, DELIMITER ',');
+
+-- Row-level security check: what each fictitious user must see after a refresh
+-- (Power BI Desktop: Modeling > View as > Other user + role "Company Manager").
+COPY (
+    WITH revenue AS (
+        SELECT f.CompanyKey, d.Year,
+               -sum(CASE WHEN a.PLLine = 'Revenue' THEN f.Amount ELSE 0 END) AS revenue
+        FROM fact_gl f
+        JOIN dim_date d    USING (DateKey)
+        JOIN dim_account a USING (AccountKey)
+        GROUP BY ALL
+    )
+    SELECT u.UserEmail AS user_email, u.UserRole AS user_role, r.Year AS year,
+           string_agg(DISTINCT c.CompanyCode, ' ' ORDER BY c.CompanyCode) AS companies_visible,
+           sum(r.revenue) AS revenue_visible
+    FROM dim_user_access u
+    JOIN dim_company c USING (CompanyKey)
+    JOIN revenue r     USING (CompanyKey)
+    GROUP BY ALL
+    ORDER BY user_email, year
+) TO 'data/expected_rls.csv' (HEADER, DELIMITER ',');
