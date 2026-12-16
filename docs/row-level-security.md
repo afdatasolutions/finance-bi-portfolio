@@ -70,4 +70,7 @@ an HR or user-administration source, or an Entra ID group per company.
    and compare the Revenue card with the file.
 
 The Best Practice Analyzer in CI also checks the role filter (fully qualified
-column references, no many-to-many relationships on secured tables).
+column references, no many-to-many relationships on secured tables). Two rules
+are deliberately waived with an annotation in the model: the access table has no
+relationships (by design, see above), and the role has no members in Git
+(members are assigned in the Power BI service, never committed).
