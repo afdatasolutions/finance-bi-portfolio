@@ -28,7 +28,8 @@ sample companies. No real company data is used anywhere.
 | Data preparation (SQL) | Bronze / silver / gold layers: cleaning Polish-format text amounts and dates, removing duplicated extract rows, unpivoting a wide Excel budget, conformed dimensions with surrogate keys and "unassigned" members. |
 | Financial data model | Star schema with two facts at different grains (general ledger lines and a monthly budget) sharing the same dimensions. |
 | Controlling logic (DAX) | Management P&L sign convention, actual vs budget variance, YTD and prior year, closing balances (cash, receivables, payables), DSO, project contract coverage. |
-| Reconciliation and data quality | 11 SQL tests: documents balance, trial balance nets to zero, no orphan keys, unique keys, layer-to-layer reconciliation, complete P&L mapping and budget, month-end business rules, export matches the warehouse, automated commentary agrees with the ledger. Control measures inside the model as well. |
+| Reconciliation and data quality | 12 SQL tests: documents balance, trial balance nets to zero, no orphan keys, unique keys, layer-to-layer reconciliation, complete P&L mapping and budget, month-end business rules, export matches the warehouse, automated commentary agrees with the ledger, row-level security access is complete and adds up. Control measures inside the model as well. |
+| Row-level security | One report for many companies: dynamic RLS with `USERPRINCIPALNAME()` and a hidden access table, so each manager sees only their own company and the group controller sees all. Adding a person is one row, no report change. Expected results per user are tested. [How it works](docs/row-level-security.md). |
 | Power BI in Git | Power BI Project (PBIP) with the semantic model in TMDL and the report in PBIR, the text formats used by Fabric Git integration. |
 | Automated insights | Month-end commentary generated from the warehouse by rules with explicit thresholds (no AI): budget variances by company and cost line, unusual months against the last 12 months, cash and days sales outstanding. Each finding has a next step and its source, and a test reconciles it with the ledger. [Latest report](reports/monthly-insights.md). |
 | CI/CD | GitHub Actions on every pull request: SQL build and tests, reproducibility check, Tabular Editor Best Practice Analyzer, secret scan. `main` only changes through pull requests. |
@@ -99,10 +100,10 @@ and that every finding reaches the report. The CI workflow also runs on a monthl
 ## Repository layout
 
 ```
-sql/        00 helpers, 10 bronze, 20 silver, 30 gold, 40 export, 50 insights
+sql/        00 helpers, 10 bronze, 20 silver, 30 gold, 35 security (RLS), 40 export, 50 insights
 tests/      one SQL query per rule; a test returns the rows that break the rule
 scripts/    build.sh (rebuild everything), test.sh (run all tests)
-data/       gold CSV files imported by Power BI, control totals, expected KPIs, insights
+data/       gold CSV files imported by Power BI, control totals, expected KPIs and RLS results, insights
 reports/    monthly insights in Markdown (generated, checked by CI)
 powerbi/    FinanceControlling.pbip with .SemanticModel (TMDL) and .Report (PBIR)
 bpa/        Best Practice Analyzer rules used in CI

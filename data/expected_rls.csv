@@ -1,0 +1,9 @@
+user_email,user_role,year,companies_visible,revenue_visible
+distribution.manager@contoso.com,Company manager,2024,C03,15245253.04
+distribution.manager@contoso.com,Company manager,2025,C03,15937367.82
+group.controller@contoso.com,Group controller,2024,C01 C02 C03,49652016.81
+group.controller@contoso.com,Group controller,2025,C01 C02 C03,52973540.52
+manufacturing.manager@contoso.com,Company manager,2024,C01,22239298.61
+manufacturing.manager@contoso.com,Company manager,2025,C01,23572597.05
+services.manager@contoso.com,Company manager,2024,C02,12167465.16
+services.manager@contoso.com,Company manager,2025,C02,13463575.65

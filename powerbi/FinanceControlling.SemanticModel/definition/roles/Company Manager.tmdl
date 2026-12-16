@@ -1,0 +1,13 @@
+/// Dynamic row-level security. A signed-in user sees only the companies listed
+/// for their sign-in name in 'User Access'; the filter on Company flows to the
+/// General Ledger and the Budget through the existing relationships.
+/// Members (users or an Entra ID group) are assigned in the Power BI service,
+/// never stored in Git, so the role has no members here by design.
+role 'Company Manager'
+	modelPermission: read
+
+	tablePermission Company = 'Company'[Company Key] IN CALCULATETABLE ( VALUES ( 'User Access'[Company Key] ), 'User Access'[User Email] = USERPRINCIPALNAME () )
+
+	tablePermission 'User Access' = 'User Access'[User Email] = USERPRINCIPALNAME ()
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["REMOVE_ROLES_WITH_NO_MEMBERS"]}

@@ -1,0 +1,36 @@
+/// Who may see which company. Read only by the row-level security role
+/// Company Manager; hidden from report users. One row per user and company.
+/// Deliberately unrelated to other tables: the role filter reads it directly.
+table 'User Access'
+	isHidden
+
+	/// Sign-in name (UPN) of the user, compared with USERPRINCIPALNAME().
+	column 'User Email'
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: UserEmail
+
+	/// Company the user may see. Deliberately not related to Company: the role
+	/// filter reads this table directly, so no bidirectional filter is needed.
+	column 'Company Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		summarizeBy: none
+		sourceColumn: CompanyKey
+
+	partition 'User Access' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(DataBaseUrl, [RelativePath = "dim_user_access.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					SelectedColumns = Table.SelectColumns(PromotedHeaders, {"UserEmail", "CompanyKey"}),
+					ChangedTypes = Table.TransformColumnTypes(SelectedColumns, {{"UserEmail", type text}, {"CompanyKey", Int64.Type}}, "en-US")
+				in
+					ChangedTypes
+
+	annotation BestPracticeAnalyzer_IgnoreRules = {"RuleIDs":["ENSURE_TABLES_HAVE_RELATIONSHIPS"]}

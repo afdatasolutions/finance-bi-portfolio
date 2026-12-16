@@ -14,6 +14,7 @@ schema with two fact tables that share the same dimensions.
 | Project | customer project | Project Key | Includes `-1 No project`. Contract value per project. |
 | General Ledger | ledger line | Document No + line | Actuals. Amount = Debit - Credit. |
 | Budget | company x month x account x cost centre | - | Stored on the first day of the month (Month Key). |
+| User Access | user x company | - | Hidden, no relationships. Read only by the row-level security role Company Manager. See [row-level-security.md](row-level-security.md). |
 
 All fact columns are hidden; reports use measures only (`discourageImplicitMeasures` is on).
 
